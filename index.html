@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سوق الديرة المفتوح | PRO</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-area">
+    <div class="logo-circle">س</div>
+    <div>
+      <div class="brand-title">سوق الديرة المفتوح <span class="pro-tag">PRO</span></div>
+      <div class="brand-sub" id="topAccountSub">حسابك: أيهم (ID: 1001)</div>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <select id="countryFilter" onchange="renderAds()" class="compact-select">
+      <option value="YE">🇾🇪 اليمن (ر.ي)</option>
+      <option value="SA">🇸🇦 السعودية (ر.س)</option>
+      <option value="AE">🇦🇪 الإمارات (د.إ)</option>
+      <option value="QA">🇶🇦 قطر (ر.ق)</option>
+      <option value="KW">🇰🇼 الكويت (د.ك)</option>
+      <option value="BH">🇧🇭 البحرين (د.ب)</option>
+      <option value="OM">🇴🇲 عُمان (ر.ع)</option>
+      <option value="EG">🇪🇬 مصر (ج.م)</option>
+      <option value="JO">🇯🇴 الأردن (د.أ)</option>
+      <option value="IQ">🇮🇶 العراق (د.ع)</option>
+      <option value="MA">🇲🇦 المغرب (د.م)</option>
+      <option value="ALL">🌍 كل الدول ($)</option>
+    </select>
+    <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="المظهر">🌙</button>
+    <button class="icon-btn" onclick="openModal('aiModal')" title="المساعد الذكي">🤖</button>
+    <button class="btn-admin" onclick="openStaffLogin()">⚙️ الإدارة</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- شريط الوصول السريع للخدمات -->
+  <div class="quick-pills">
+    <button class="pill-btn" onclick="openPackagesModal()">👑 الباقات والعروض</button>
+    <button class="pill-btn" onclick="openModal('inviteModal')">🎁 الدعوات والنقاط</button>
+    <button class="pill-btn" onclick="openModal('verifyModal')">✔️ توثيق الحساب</button>
+    <button class="pill-btn" onclick="openModal('privacyModal')">🛡️ الخصوصية والأمان</button>
+  </div>
+
+  <!-- شريط البحث والأقسام -->
+  <div class="filter-bar">
+    <input type="text" id="searchInput" oninput="renderAds()" placeholder="🔍 ابحث عن سيارة، عقار، ملابس، جوال..." />
+    <select id="categoryFilter" onchange="renderAds()">
+      <option value="ALL">كل الأقسام</option>
+      <option value="عقارات">🏢 عقارات</option>
+      <option value="سيارات">🚗 سيارات</option>
+      <option value="إلكترونيات">📱 جوالات وإلكترونيات</option>
+      <option value="ملابس">👔 ملابس وأزياء</option>
+      <option value="أثاث">🛋️ أثاث ومنزل</option>
+      <option value="وظائف وخدمات">💼 وظائف وخدمات</option>
+      <option value="مواشي وزراعة">🐄 مواشي وزراعة</option>
+      <option value="ذهب ومجوهرات">💍 ذهب ومجوهرات</option>
+      <option value="أطفال وألعاب">🧸 مستلزمات الأطفال</option>
+      <option value="معدات وبناء">🏗️ معدات ومواد بناء</option>
+      <option value="أخرى">📦 أخرى</option>
+    </select>
+  </div>
+
+  <div class="stats-strip" id="marketInfoStrip"></div>
+  <div class="ads-grid" id="adsGrid"></div>
+</div>
+
+<!-- شريط تنقل سفلي ثابت على الجوال -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="scrollTopHome()">🏠<span>الرئيسية</span></button>
+  <button class="nav-item" onclick="openChatInbox()">💬<span>دردشاتي</span></button>
+  <button class="nav-item fab-add" onclick="openPostAdModal()">+<span>أضف إعلان</span></button>
+  <button class="nav-item" onclick="openWalletModal()">💳<span>المحفظة</span></button>
+  <button class="nav-item" onclick="openMyProfile()">👤<span>حسابي</span></button>
+</nav>
+
+<!-- نافذة نشر إعلان جديد (حتى 15 صورة) -->
+<div class="modal" id="postAdModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>نشر إعلان جديد</h3>
+      <button class="close-x" onclick="closeModal('postAdModal')">✕</button>
+    </div>
+    <p class="hint-text" id="quotaSummaryText"></p>
+
+    <label>عنوان الإعلان</label>
+    <input type="text" id="adTitle" placeholder="مثال: شقة فاخرة أو سيارة نظيفة" />
+
+    <div class="row-2">
+      <div>
+        <label>القسم</label>
+        <select id="adCategory">
+          <option value="عقارات">عقارات</option>
+          <option value="سيارات">سيارات</option>
+          <option value="إلكترونيات">جوالات وإلكترونيات</option>
+          <option value="ملابس">ملابس وأزياء</option>
+          <option value="أثاث">أثاث ومنزل</option>
+          <option value="وظائف وخدمات">وظائف وخدمات</option>
+          <option value="مواشي وزراعة">مواشي وزراعة</option>
+          <option value="ذهب ومجوهرات">ذهب ومجوهرات</option>
+          <option value="أطفال وألعاب">مستلزمات الأطفال</option>
+          <option value="معدات وبناء">معدات ومواد بناء</option>
+          <option value="أخرى">أخرى</option>
+        </select>
+      </div>
+      <div>
+        <label>الدولة</label>
+        <select id="adCountry">
+          <option value="YE">اليمن</option>
+          <option value="SA">السعودية</option>
+          <option value="AE">الإمارات</option>
+          <option value="QA">قطر</option>
+          <option value="KW">الكويت</option>
+          <option value="BH">البحرين</option>
+          <option value="OM">عُمان</option>
+          <option value="EG">مصر</option>
+          <option value="JO">الأردن</option>
+          <option value="IQ">العراق</option>
+          <option value="MA">المغرب</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <label>المدينة</label>
+        <input type="text" id="adCity" placeholder="المدينة أو الحي" />
+      </div>
+      <div>
+        <label>السعر</label>
+        <input type="number" id="adPrice" placeholder="السعر" />
+      </div>
+    </div>
+
+    <label>تفاصيل الإعلان</label>
+    <textarea id="adDesc" rows="3" placeholder="اكتب المواصفات بوضوح..."></textarea>
+
+    <label>صور الإعلان (الحد الأقصى 15 صورة)</label>
+    <input type="file" id="adImagesInput" accept="image/*" multiple onchange="handleAdImages(event)" />
+    <div id="adImagesPreviewGrid" class="thumbs-grid"></div>
+
+    <div class="policy-box">
+      🛡️ الإعلان المجاني يستمر <strong id="freeDaysInfo">10</strong> أيام ثم يُؤرشف. يُمنع أي محتوى غير أخلاقي أو غير لائق.
+    </div>
+
+    <button class="btn-primary full-w" onclick="publishAd()">نشر الإعلان الآن</button>
+  </div>
+</div>
+
+<!-- نافذة الباقات الاحترافية (بأسلوب مقارنة واضح مع مدة وعروض) -->
+<div class="modal" id="packagesModal">
+  <div class="modal-box wide-modal">
+    <div class="modal-head">
+      <h3>👑 باقات الترقية والماسي والعروض</h3>
+      <button class="close-x" onclick="closeModal('packagesModal')">✕</button>
+    </div>
+
+    <div class="duration-bar">
+      <label>اختر مدة الاشتراك:</label>
+      <select id="pkgDurationSelect" onchange="renderPackagesCards()">
+        <option value="1">شهر واحد (1 شهر)</option>
+        <option value="3">3 أشهر</option>
+        <option value="6" selected>6 أشهر (+ نصف شهر مجاني هدية)</option>
+        <option value="12">سنة كاملة 12 شهر (+ شهر كامل مجاني هدية)</option>
+      </select>
+    </div>
+
+    <div id="packagesCardsGrid" class="pkg-grid"></div>
+
+    <div class="card-section" style="margin-top:12px;">
+      <h4>إتمام طلب الاشتراك المختار</h4>
+      <div id="selectedPkgSummary" class="price-summary">اختر باقة من الأعلى لعرض التفاصيل والإجمالي.</div>
+      <label>رقم الحوالة / مرجع الدفع</label>
+      <input type="text" id="pkgPaymentRef" placeholder="أدخل رقم الحوالة أو اسم المحول" />
+      <button class="btn-primary full-w" onclick="submitPackageRequest()">إرسال طلب التفعيل</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة المحفظة والرصيد والحركات -->
+<div class="modal" id="walletModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>💳 المحفظة والرصيد</h3>
+      <button class="close-x" onclick="closeModal('walletModal')">✕</button>
+    </div>
+    <div id="walletContentBox"></div>
+  </div>
+</div>
+
+<!-- نافذة رمز الدعوة والنقاط التلقائية -->
+<div class="modal" id="inviteModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🎁 رمز الدعوة ونقاط الإعلانات المجانية</h3>
+      <button class="close-x" onclick="closeModal('inviteModal')">✕</button>
+    </div>
+    <div class="card-section" id="myInviteBox"></div>
+    <div class="card-section">
+      <h4>إدخال رمز دعوة صديق (تُضاف له نقطة تلقائياً)</h4>
+      <input type="text" id="redeemInviteInput" placeholder="مثال: DIRA-1002-55" />
+      <button class="btn-primary full-w" onclick="redeemInviteCode()">تأكيد رمز الدعوة</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة التوثيق -->
+<div class="modal" id="verifyModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>✔️ توثيق الحساب (العلامة الزرقاء)</h3>
+      <button class="close-x" onclick="closeModal('verifyModal')">✕</button>
+    </div>
+    <label>الاسم الكامل كما في الهوية / الجواز</label>
+    <input type="text" id="verNameInput" placeholder="الاسم الرباعي" />
+    <label>صورة الهوية أو الجواز (أمامي)</label>
+    <input type="file" id="verFrontInput" accept="image/*" />
+    <label>صورة الهوية أو الجواز (خلفي)</label>
+    <input type="file" id="verBackInput" accept="image/*" />
+    <label>صورة سيلفي مع الهوية</label>
+    <input type="file" id="verSelfieInput" accept="image/*" />
+    <button class="btn-primary full-w" onclick="sendVerificationRequest()">إرسال طلب التوثيق</button>
+  </div>
+</div>
+
+<!-- نافذة سياسة الخصوصية والأمان -->
+<div class="modal" id="privacyModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🛡️ سياسة الخصوصية وحماية البيانات</h3>
+      <button class="close-x" onclick="closeModal('privacyModal')">✕</button>
+    </div>
+    <div class="card-section">
+      <p>• <strong>حماية المحتوى:</strong> يمنع النظام تلقائياً نشر أي إعلانات غير لائقة أو مخالفة، ويمنع وصول الكلام البذيء في الدردشة.</p>
+      <p>• <strong>خصوصية الحسابات:</strong> لا يتم كشف بيانات أو أرقام أو رموز وصول خاصة لأي مستخدم أو موظف خارج نطاق صلاحيته.</p>
+      <p>• <strong>الشفافية والتقييم:</strong> التقييم متاح بعد التواصل في الدردشة لضمان المصداقية ومساعدة التجار الملتزمين في الترقية.</p>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة الدردشة -->
+<div class="modal" id="chatModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>💬 دردشاتي</h3>
+      <button class="close-x" onclick="closeModal('chatModal')">✕</button>
+    </div>
+    <div id="chatConvList"></div>
+    <div id="chatThreadBox" style="display:none;">
+      <button class="btn-outline small-btn" onclick="openChatInbox()">→ كل المحادثات</button>
+      <div class="chat-messages" id="chatMsgs"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="اكتب رسالتك..." />
+        <button class="btn-primary" onclick="sendChatMsg()">إرسال</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة التقييم بعد المحادثة -->
+<div class="modal" id="rateModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>⭐ تقييم التاجر</h3>
+      <button class="close-x" onclick="closeModal('rateModal')">✕</button>
+    </div>
+    <p id="rateSellerLabel" style="font-weight:700;"></p>
+    <label>التقييم (1 إلى 5 نجوم)</label>
+    <select id="rateStarsSelect">
+      <option value="5">⭐⭐⭐⭐⭐ (5 نجوم)</option>
+      <option value="4">⭐⭐⭐⭐ (4 نجوم)</option>
+      <option value="3">⭐⭐⭐ (3 نجوم)</option>
+      <option value="2">⭐⭐ (نجمتان)</option>
+      <option value="1">⭐ (نجمة واحدة)</option>
+    </select>
+    <label>تعليقك حول التعامل</label>
+    <input type="text" id="rateNoteInput" placeholder="اكتب رأيك بعد التواصل..." />
+    <button class="btn-primary full-w" onclick="saveSellerRating()">اعتماد التقييم</button>
+  </div>
+</div>
+
+<!-- نافذة المساعد الذكي والتحويل للدعم -->
+<div class="modal" id="aiModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🤖 مساعد سوق الديرة الذكي</h3>
+      <button class="close-x" onclick="closeModal('aiModal')">✕</button>
+    </div>
+    <div class="chat-messages" id="aiChatBox">
+      <div class="msg-bot">أهلاً بك في سوق الديرة المفتوح! أنا هنا لإرشادك حول الباقات، العروض، النشر، التوثيق، ونقاط الدعوة، مع الحفاظ الكامل على خصوصيتك.</div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="aiQuestionInput" placeholder="اسألني عن التطبيق، الباقات، أو طريقة الاستخدام..." />
+      <button class="btn-primary" onclick="sendAIQuestion()">إرسال</button>
+    </div>
+    <button class="btn-outline full-w" style="margin-top:8px;" onclick="transferToSupport()">
+      🎧 التحدث مع أحد مستشاري خدمة العملاء
+    </button>
+  </div>
+</div>
+
+<!-- نافذة حسابي -->
+<div class="modal" id="profileModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>👤 حسابي</h3>
+      <button class="close-x" onclick="closeModal('profileModal')">✕</button>
+    </div>
+    <div id="profileContentBox"></div>
+  </div>
+</div>
+
+<!-- لوحة الإدارة الشاملة بالـ ID والصلاحيات -->
+<div class="modal" id="adminModal">
+  <div class="modal-box wide-modal">
+    <div class="modal-head">
+      <h3 id="adminPanelTitle">⚙️ لوحة التحكم</h3>
+      <button class="close-x" onclick="closeModal('adminModal')">✕</button>
+    </div>
+
+    <div class="card-section" id="adminSearchSection">
+      <h4>🔎 البحث الفوري برقم الحساب (ID)</h4>
+      <div class="row-2">
+        <input type="number" id="adminLookupId" placeholder="مثال: 1001" />
+        <button class="btn-primary" onclick="lookupUserById()">عرض ملف الحساب</button>
+      </div>
+      <div id="adminLookupResult"></div>
+    </div>
+
+    <div class="card-section" id="adminSuperSection">
+      <h4>👑 تحكم المدير العام الكامل</h4>
+      <div class="row-2">
+        <div>
+          <label>الإعلانات المجانية الأساسية</label>
+          <input type="number" id="cfgFreeCount" />
+        </div>
+        <div>
+          <label>مدة الإعلان المجاني (أيام)</label>
+          <input type="number" id="cfgFreeDuration" />
+        </div>
+      </div>
+      <div class="row-2">
+        <div>
+          <label>النقاط المطلوبة لإعلان مجاني</label>
+          <input type="number" id="cfgInviteGoal" />
+        </div>
+        <div>
+          <label>سعر الفضي PLUS (ر.ي)</label>
+          <input type="number" id="cfgPricePlus" />
+        </div>
+      </div>
+      <div class="row-2">
+        <div>
+          <label>سعر الذهبي MAX (ر.ي)</label>
+          <input type="number" id="cfgPriceMax" />
+        </div>
+        <div>
+          <label>سعر الماسي VIP (ر.ي)</label>
+          <input type="number" id="cfgPriceDiamond" />
+        </div>
+      </div>
+      <button class="btn-primary full-w" onclick="saveAdminSettings()">حفظ كافة الإعدادات</button>
+
+      <hr class="sep" />
+      <h4>👥 الموظفون والصلاحيات</h4>
+      <div class="row-2">
+        <input type="text" id="newStaffName" placeholder="اسم الموظف" />
+        <input type="text" id="newStaffPin" placeholder="رمز الدخول الخاص به" />
+      </div>
+      <select id="newStaffRole">
+        <option value="deputy">نائب مدير</option>
+        <option value="moderator">مشرف محتوى وتوثيق</option>
+        <option value="support">خدمة عملاء</option>
+      </select>
+      <button class="btn-outline full-w" onclick="createStaff()">+ إضافة موظف</button>
+      <div id="staffMembersList" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card-section" id="adminRequestsSection">
+      <h4>📋 طلبات التوثيق والترقية</h4>
+      <div id="adminRequestsList"></div>
+    </div>
+
+    <div class="card-section" id="adminTicketsSection">
+      <h4>🎧 تذاكر خدمة العملاء</h4>
+      <div id="adminTicketsList"></div>
+    </div>
+
+    <div class="card-section" id="adminAuditSection">
+      <h4>📜 سجل الرقابة والمتابعة</h4>
+      <div id="adminAuditList" class="log-box"></div>
+    </div>
+  </div>
+</div>
+
+<script src="./script.js"></script>
+</body>
+</html>
